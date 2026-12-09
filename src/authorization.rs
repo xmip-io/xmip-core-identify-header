@@ -17,18 +17,21 @@ use identify::{IdentifyError, Presented};
 /// Where the scheme is recognized and the credential after it cannot be read.
 pub fn present(value: &str) -> Result<Option<Presented>, IdentifyError> {
     let (scheme, credential) = authorization::scheme(value);
+    let is = |wanted: &str| scheme.eq_ignore_ascii_case(wanted);
 
-    let claim = match scheme.to_ascii_lowercase().as_str() {
-        "basic" => {
-            let (user, _) = authorization::basic(credential)?;
-            Presented::passed(mechanism::username(), user)
-                .with_proof(evidence::BASIC_CREDENTIAL, credential)
-        }
-        "bearer" => bearer(credential)?,
-        "digest" => digest(credential)?,
-        "ntlm" | "negotiate" => return Ok(None),
-        _ => Presented::passed(crate::mechanism(), value.trim())
-            .with_evidence("header.name", "authorization"),
+    let claim = if is("basic") {
+        let (user, _) = authorization::basic(credential)?;
+        Presented::passed(mechanism::username(), user)
+            .with_proof(evidence::BASIC_CREDENTIAL, credential)
+    } else if is("bearer") {
+        bearer(credential)?
+    } else if is("digest") {
+        digest(credential)?
+    } else if is("ntlm") || is("negotiate") {
+        return Ok(None);
+    } else {
+        Presented::passed(crate::mechanism(), value.trim())
+            .with_evidence("header.name", "authorization")
     };
 
     Ok(Some(claim.with_evidence("authorization.scheme", scheme)))
@@ -60,11 +63,14 @@ mod tests {
 
     #[test]
     fn a_digest_response_presents_its_username_and_carries_the_whole_list() {
-        let list = r#"username="Mufasa", realm="http-auth@example.org", nonce="7ypf", uri="/dir/index.html", response="8ca5"#;
+        let list = concat!(
+            r#"username="Mufasa", realm="http-auth@example.org", nonce="7ypf", "#,
+            r#"uri="/dir/index.html", response="8ca5"#
+        );
 
         let claim = present(&format!("Digest {list}"))
-            .expect("read")
-            .expect("a claim");
+            .expect("the value should be read")
+            .expect("the value should make a claim");
 
         assert_eq!(claim.mechanism.name(), "username");
         assert_eq!(claim.value, "Mufasa");
@@ -80,8 +86,8 @@ mod tests {
         let list = r#"uri="/a,username=eve", username="Mufasa", response="8ca5""#;
 
         let claim = present(&format!("Digest {list}"))
-            .expect("read")
-            .expect("a claim");
+            .expect("the value should be read")
+            .expect("the value should make a claim");
 
         assert_eq!(claim.value, "Mufasa");
     }
@@ -90,12 +96,14 @@ mod tests {
     fn a_digest_without_a_username_and_a_bearer_without_a_token_are_errors() {
         assert_eq!(
             present("Digest realm=\"x\"")
-                .expect_err("no username")
+                .expect_err("a Digest without a username should be refused")
                 .to_string(),
             "the Digest authorization names no username"
         );
         assert_eq!(
-            present("Bearer").expect_err("no token").to_string(),
+            present("Bearer")
+                .expect_err("a Bearer without a token should be refused")
+                .to_string(),
             "the Bearer authorization has no token"
         );
     }
@@ -103,8 +111,8 @@ mod tests {
     #[test]
     fn an_unknown_scheme_is_a_header_like_any_other() {
         let claim = present("Hawk id=\"dh37fgj492je\"")
-            .expect("read")
-            .expect("a claim");
+            .expect("the value should be read")
+            .expect("the value should make a claim");
 
         assert_eq!(claim.mechanism.name(), "header");
         assert_eq!(claim.value, "Hawk id=\"dh37fgj492je\"");

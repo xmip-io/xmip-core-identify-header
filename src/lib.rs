@@ -122,8 +122,8 @@ mod tests {
 
         let claim = HeaderIdentifier::named("X-Party-Id")
             .identify(&arrival)
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.mechanism.name(), "header");
         assert_eq!(claim.value, "party-x");
@@ -140,8 +140,8 @@ mod tests {
 
         let claim = HeaderIdentifier::named("Authorization")
             .identify(&arrival)
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.mechanism.name(), "username");
         assert_eq!(claim.value, "party-x");
@@ -162,8 +162,8 @@ mod tests {
 
         let claim = HeaderIdentifier::named("authorization")
             .identify(&arrival)
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.mechanism.name(), "bearer");
         assert_eq!(claim.value, "mF_9.B5f…");
@@ -179,7 +179,7 @@ mod tests {
             assert!(
                 HeaderIdentifier::named("Authorization")
                     .identify(&arrival)
-                    .expect("read")
+                    .expect("the arrival should be read")
                     .is_none()
             );
         }
@@ -193,7 +193,7 @@ mod tests {
         assert!(
             HeaderIdentifier::named("X-Party-Id")
                 .identify(&arrival)
-                .expect("read")
+                .expect("the arrival should be read")
                 .is_none()
         );
     }
@@ -205,7 +205,7 @@ mod tests {
 
         let failure = HeaderIdentifier::named("Authorization")
             .identify(&arrival)
-            .expect_err("not base64");
+            .expect_err("a credential that is not base64 should be refused");
 
         assert_eq!(failure.to_string(), "the Basic credential is not base64");
     }
@@ -218,7 +218,7 @@ mod tests {
         assert!(
             HeaderIdentifier::named("X-Party-Id")
                 .identify(&arrival)
-                .expect("read")
+                .expect("the arrival should be read")
                 .is_none()
         );
     }
