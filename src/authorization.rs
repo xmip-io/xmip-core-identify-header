@@ -29,12 +29,21 @@ pub fn present(value: &str) -> Result<Option<Presented>, IdentifyError> {
         digest(credential)?
     } else if is("ntlm") || is("negotiate") {
         return Ok(None);
+    } else if credential.is_empty() {
+        // One word may be a scheme alone or a bare key: none of it is kept.
+        return Ok(Some(unknown("…")));
     } else {
-        Presented::passed(crate::mechanism(), value.trim())
-            .with_evidence("header.name", "authorization")
+        unknown(format!("{scheme} …"))
     };
 
     Ok(Some(claim.with_evidence("authorization.scheme", scheme)))
+}
+
+/// An `Authorization` of a scheme this gate does not read, as `redacted`
+/// says it: what follows the scheme is a credential, a Shared Access
+/// Signature say, and is never recorded.
+fn unknown(redacted: impl Into<String>) -> Presented {
+    Presented::passed(crate::mechanism(), redacted).with_evidence("header.name", "authorization")
 }
 
 /// RFC 6750: an opaque token, claimed by its short form.
@@ -109,12 +118,17 @@ mod tests {
     }
 
     #[test]
-    fn an_unknown_scheme_is_a_header_like_any_other() {
-        let claim = present("Hawk id=\"dh37fgj492je\"")
-            .expect("the value should be read")
-            .expect("the value should make a claim");
+    fn an_unknown_scheme_is_claimed_by_its_name_and_its_credential_never_recorded() {
+        let sas = "SharedAccessSignature sr=xmip&sig=s3cret&skn=party-x";
+        for (value, recorded) in [(sas, "SharedAccessSignature …"), ("s3cret", "…")] {
+            let claim = present(value)
+                .expect("the value should be read")
+                .expect("the value should make a claim");
 
-        assert_eq!(claim.mechanism.name(), "header");
-        assert_eq!(claim.value, "Hawk id=\"dh37fgj492je\"");
+            assert_eq!(claim.mechanism.name(), "header");
+            assert_eq!(claim.value, recorded);
+            assert_eq!(claim.evidence("header.name"), Some("authorization"));
+            assert!(!format!("{claim:?}").contains("s3cret"), "{claim:?}");
+        }
     }
 }

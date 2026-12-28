@@ -20,12 +20,12 @@
 //! Bearer <token>        mechanism bearer, value a short opaque form, proof bearer.token
 //! Digest <parameters>   mechanism username, value the username= parameter, proof digest.response
 //! NTLM, Negotiate       nothing: the ntlm and kerberos technologies read those
-//! anything else         mechanism header, the raw value
+//! anything else         mechanism header, value the scheme and `…`, or `…` alone
 //! ```
 //!
 //! The proof rides on [`Presented::proof`] and never on the record; the
 //! authenticator of the same mechanism reads it there. The value is what may
-//! be recorded — a user name, or eight characters of a token — so a
+//! be recorded — a user name, eight characters of a token, a scheme — so a
 //! credential never reaches the identity.
 //!
 //! Only a pushed Stream carries headers; a detected or scheduled arrival
