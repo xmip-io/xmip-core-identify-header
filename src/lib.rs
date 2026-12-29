@@ -141,7 +141,7 @@ mod tests {
         let facts = facts(&[("http.header.authorization", "Basic cGFydHkteDpzM2NyM3Q=")]);
         let arrival = StreamArrival::new(Arriving::Pushed, "https://xmip/in", &facts);
 
-        let claim = HeaderIdentifier::named("Authorization")
+        let claim = HeaderIdentifier::named(codec::header::AUTHORIZATION)
             .identify(&arrival)
             .expect("the arrival should be read")
             .expect("the arrival should carry a claim");
@@ -180,7 +180,7 @@ mod tests {
             let arrival = StreamArrival::new(Arriving::Pushed, "https://xmip/in", &facts);
 
             assert!(
-                HeaderIdentifier::named("Authorization")
+                HeaderIdentifier::named(codec::header::AUTHORIZATION)
                     .identify(&arrival)
                     .expect("the arrival should be read")
                     .is_none()
@@ -206,7 +206,7 @@ mod tests {
         let facts = facts(&[("http.header.authorization", "Basic not*base64")]);
         let arrival = StreamArrival::new(Arriving::Pushed, "https://xmip/in", &facts);
 
-        let failure = HeaderIdentifier::named("Authorization")
+        let failure = HeaderIdentifier::named(codec::header::AUTHORIZATION)
             .identify(&arrival)
             .expect_err("a credential that is not base64 should be refused");
 
