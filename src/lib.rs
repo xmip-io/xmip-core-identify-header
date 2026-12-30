@@ -39,7 +39,7 @@
 pub mod authorization;
 
 use context::property;
-use identify::{IdentifyError, Presented, StreamArrival, TransportIdentifier};
+use identity::identify::{IdentifyError, Presented, StreamArrival, TransportIdentifier};
 use xcore::{Arriving, Mechanism};
 
 /// The mechanism this module implements, declared here.

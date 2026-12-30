@@ -1,6 +1,6 @@
-# xmip-core-identify-header
+# xmip-core-identity-header
 
-Identify by header: one named transport header, scheme-aware for Authorization; a transport-layer claim, passed. A technology of [xmip-core-identify](https://github.com/xmip-io/xmip-core-identify).
+Identify by header: one named transport header, scheme-aware for Authorization; a transport-layer claim, passed. A technology of [xmip-core-identity](https://github.com/xmip-io/xmip-core-identity).
 
 ## Verification
 

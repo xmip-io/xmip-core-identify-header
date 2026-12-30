@@ -2,13 +2,13 @@
 //!
 //! What each scheme presents is the crate doc's table. The reading — the
 //! scheme, Basic's two halves, a Digest list, a bearer token's short form —
-//! is the capability's (`identify::authorization`), so this gate and the
+//! is the capability's (`identity::identify::authorization`), so this gate and the
 //! second read one header alike.
 
-use identify::authorization::{self, bearer_short, parameter};
-use identify::evidence;
-use identify::mechanism;
-use identify::{IdentifyError, Presented};
+use identity::identify::authorization::{self, bearer_short, parameter};
+use identity::identify::evidence;
+use identity::identify::mechanism;
+use identity::identify::{IdentifyError, Presented};
 
 /// The claim an `Authorization` value makes, by its scheme.
 ///
